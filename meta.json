@@ -9,11 +9,11 @@
       "api": "rdk:component:generic",
       "model": "biotinker:rest-host:rest-host",
       "short_description": "HTTP server that exposes GET/POST routes for controlling configured Viam components.",
-      "markdown_link": ""
+      "markdown_link": "README.md#model-biotinkerrest-hostrest-host"
     }
   ],
   "applications": null,
-  "markdown_link": "",
+  "markdown_link": "README.md",
   "entrypoint": "run.sh",
   "first_run": ""
 }
