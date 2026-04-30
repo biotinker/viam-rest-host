@@ -98,13 +98,20 @@ switch:
     body_off: '{"position": 0}'
     headers:
       Content-Type: application/json
+    scan_interval: 1
 ```
 
 HA's `rest` switch sends the same URL for on and off, distinguishing via
 the request body — so this uses the `POST /component/<name>` route with a
 JSON `{"position": n}` body. The `state_resource` lets HA reflect external
-state changes (switch flipped via the Viam app or a `curl`) after the next
-refresh tick.
+state changes (switch flipped via the Viam app or a `curl`) after its next
+poll.
+
+`scan_interval` is the **HA-side** poll cadence and defaults to 30 s — set
+it to 1 (or whatever you can stomach) so the HA UI tracks reality quickly.
+The module-side `refresh` only governs the background re-poll for changes
+that originated outside the module; the cache is refreshed immediately
+after every successful POST regardless.
 
 ## Extending: adding a new component type
 
