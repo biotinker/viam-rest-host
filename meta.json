@@ -1,0 +1,19 @@
+{
+  "$schema": "https://dl.viam.dev/module.schema.json",
+  "module_id": "biotinker:rest-host",
+  "visibility": "public",
+  "url": "https://github.com/biotinker/viam-rest-host",
+  "description": "Hosts an HTTP control surface for Viam components, allowing external systems to read state and issue commands without using the Viam SDK.",
+  "models": [
+    {
+      "api": "rdk:component:generic",
+      "model": "biotinker:rest-host:rest-host",
+      "short_description": "HTTP server that exposes GET/POST routes for controlling configured Viam components.",
+      "markdown_link": ""
+    }
+  ],
+  "applications": null,
+  "markdown_link": "",
+  "entrypoint": "run.sh",
+  "first_run": ""
+}
