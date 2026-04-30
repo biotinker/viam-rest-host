@@ -107,11 +107,45 @@ JSON `{"position": n}` body. The `state_resource` lets HA reflect external
 state changes (switch flipped via the Viam app or a `curl`) after its next
 poll.
 
-`scan_interval` is the **HA-side** poll cadence and defaults to 30 s — set
-it to 1 (or whatever you can stomach) so the HA UI tracks reality quickly.
+`scan_interval` is the **HA-side** poll cadence and defaults to 30 s. HA's
+`rest` switch does not optimistically update after a toggle — it waits for
+the next state poll — so the UI lags by up to that interval before showing
+the new state. Two options:
+
+- **Quick & dirty:** set `scan_interval: 1`. One extra GET per switch per
+  second on the LAN; the module answers from the in-memory cache, so it's
+  cheap.
+- **Slow background polling + immediate update on toggle:** keep
+  `scan_interval` long and add an automation that forces a state refresh
+  right after each toggle. Example:
+
+  ```yaml
+  automation:
+    - alias: Refresh viam rest-host switches after toggle
+      mode: parallel
+      trigger:
+        - platform: event
+          event_type: call_service
+          event_data:
+            domain: switch
+      condition:
+        - "{{ trigger.event.data.service in ['turn_on', 'turn_off', 'toggle'] }}"
+        - >-
+          {% set ids = trigger.event.data.service_data.entity_id %}
+          {% set ids = [ids] if ids is string else ids %}
+          {{ ids | select('search', '^switch\\.viam_') | list | length > 0 }}
+      action:
+        - delay: '00:00:00.2'
+        - service: homeassistant.update_entity
+          target:
+            entity_id: "{{ trigger.event.data.service_data.entity_id }}"
+  ```
+
+  Adjust the regex to match whatever prefix you use for these switches.
+
 The module-side `refresh` only governs the background re-poll for changes
 that originated outside the module; the cache is refreshed immediately
-after every successful POST regardless.
+after every successful POST regardless of `refresh`.
 
 ## Extending: adding a new component type
 
