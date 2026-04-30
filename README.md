@@ -91,15 +91,20 @@ Drop into `configuration.yaml` (one entry per switch):
 switch:
   - platform: rest
     name: viam_sw1
-    resource_template: "http://<robot-ip>:8080/component/sw1/{{ 'on' if value else 'off' }}"
+    resource: http://<robot-ip>:8080/component/sw1
     state_resource: http://<robot-ip>:8080/component/sw1
     is_on_template: "{{ value_json.position == 1 }}"
-    body_on: ""
-    body_off: ""
+    body_on: '{"position": 1}'
+    body_off: '{"position": 0}'
+    headers:
+      Content-Type: application/json
 ```
 
-The `state_resource` lets HA reflect external state changes (e.g. the switch
-flipped via the Viam app or a `curl`) after the next refresh tick.
+HA's `rest` switch sends the same URL for on and off, distinguishing via
+the request body — so this uses the `POST /component/<name>` route with a
+JSON `{"position": n}` body. The `state_resource` lets HA reflect external
+state changes (switch flipped via the Viam app or a `curl`) after the next
+refresh tick.
 
 ## Extending: adding a new component type
 
